@@ -60,8 +60,6 @@ object SettingsFactory {
             createVideoCategory(context),
             createSubtitlesCategory(context),
             createAudioCategory(context),
-            createParentalControlCategory(),
-            createRemoteAccessCategory(context),
             createAdvancedCategory(context)
         )
     }
@@ -575,96 +573,6 @@ object SettingsFactory {
     )
 
     /**
-     * Defines the Parental Control settings category.
-     */
-    private fun createParentalControlCategory() = SettingCategory(
-        title = R.string.parental_control,
-        icon = R.drawable.ic_pref_parental_control,
-        items = listOf(
-            SettingItem.Action(
-                key = KEY_ACTION_MODIFY_PIN_CODE,
-                title = R.string.pin_code_reason_modify
-            ),
-            SettingItem.Toggle(
-                key = KEY_RESTRICT_SETTINGS,
-                title = R.string.restrict_settings,
-                defaultValue = false
-            ),
-            SettingItem.Toggle(
-                key = KEY_SAFE_MODE,
-                title = R.string.safe_mode,
-                summary = R.string.safe_mode_summary,
-                defaultValue = false
-            ),
-
-        )
-    )
-
-    /**
-     * Defines the Remote Access settings category.
-     */
-    private fun createRemoteAccessCategory(context: Context) = SettingCategory(
-        title = R.string.remote_access,
-        icon = R.drawable.ic_pref_remote_access,
-        items = listOf(
-            SettingItem.Toggle(
-                key = KEY_ENABLE_REMOTE_ACCESS,
-                title = R.string.enable_remote_access,
-                defaultValue = false
-            ),
-            SettingItem.Action(
-                key = KEY_ACTION_REMOTE_ACCESS_STATUS,
-                title = R.string.remote_access_status,
-                summary = R.string.remote_access_status_summary,
-                dependencyKey = KEY_ENABLE_REMOTE_ACCESS
-            ),
-            SettingItem.Action(
-                key = KEY_ACTION_REMOTE_ACCESS_INFO,
-                title = R.string.remote_access_info
-            ),
-            SettingItem.Header(R.string.remote_access_content),
-            SettingItem.MultiOptions(
-                key = KEY_REMOTE_ACCESS_ML_CONTENT,
-                title = R.string.remote_access_medialibrary_content,
-                entries = context.resources.getStringArray(R.array.remote_access_content_entries).toList(),
-                entryValues = context.resources.getStringArray(R.array.remote_access_content_values).toList(),
-                defaultValues = context.resources.getStringArray(R.array.remote_access_content_values).toSet(),
-                dependencyKey = KEY_ENABLE_REMOTE_ACCESS
-            ),
-            SettingItem.Toggle(
-                key = REMOTE_ACCESS_FILE_BROWSER_CONTENT,
-                title = R.string.remote_access_file_browser_content,
-                defaultValue = false,
-                dependencyKey = KEY_ENABLE_REMOTE_ACCESS
-            ),
-            SettingItem.Toggle(
-                key = REMOTE_ACCESS_NETWORK_BROWSER_CONTENT,
-                title = R.string.remote_access_network_browser_content,
-                defaultValue = false,
-                dependencyKey = KEY_ENABLE_REMOTE_ACCESS
-            ),
-            SettingItem.Toggle(
-                key = REMOTE_ACCESS_HISTORY_CONTENT,
-                title = R.string.history,
-                defaultValue = false,
-                dependencyKey = KEY_ENABLE_REMOTE_ACCESS
-            ),
-            SettingItem.Toggle(
-                key = REMOTE_ACCESS_PLAYBACK_CONTROL,
-                title = R.string.remote_access_playback_control,
-                defaultValue = true,
-                dependencyKey = KEY_ENABLE_REMOTE_ACCESS
-            ),
-            SettingItem.Toggle(
-                key = REMOTE_ACCESS_LOGS,
-                title = R.string.remote_access_logs,
-                defaultValue = false,
-                dependencyKey = KEY_ENABLE_REMOTE_ACCESS
-            )
-        )
-    )
-
-    /**
      * One toggle per [FeatureFlag], under a header. Empty when there is no optional feature.
      */
     private fun createOptionalFeatureItems(): List<SettingItem> {
@@ -693,12 +601,6 @@ object SettingsFactory {
                 type = SettingType.INT,
                 storageKey = KEY_NETWORK_CACHING_VALUE,
                 defaultValue = "0"
-            ),
-            SettingItem.Toggle(
-                key = KEY_PREFER_SMBV1,
-                title = R.string.prefersmbv1,
-                summary = R.string.prefersmbv1_summary,
-                defaultValue = true
             ),
             SettingItem.Input(
                 key = HTTP_USER_AGENT,

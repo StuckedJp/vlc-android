@@ -70,8 +70,6 @@ class SettingsFactoryTest {
         assertTrue(titles.contains(R.string.audio_prefs_category))
         assertTrue(titles.contains(R.string.subtitles_prefs_category))
         assertTrue(titles.contains(R.string.interface_prefs_screen))
-        assertTrue(titles.contains(R.string.parental_control))
-        assertTrue(titles.contains(R.string.remote_access))
         assertTrue(titles.contains(R.string.advanced_prefs_category))
     }
 

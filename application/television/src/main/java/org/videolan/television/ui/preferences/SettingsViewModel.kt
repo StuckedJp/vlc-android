@@ -47,22 +47,15 @@ import kotlinx.coroutines.launch
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.resources.AppContextProvider
-import org.videolan.resources.REMOTE_ACCESS_ONBOARDING
 import org.videolan.resources.VLCInstance
-import org.videolan.resources.util.restartRemoteAccess
-import org.videolan.resources.util.startRemoteAccess
-import org.videolan.resources.util.stopRemoteAccess
 import org.videolan.television.di.LocalizedContext
 import org.videolan.television.ui.COLOR_PICKER_SELECTED_COLOR
 import org.videolan.television.ui.COLOR_PICKER_TITLE
 import org.videolan.television.ui.ColorPickerActivity
 import org.videolan.tools.*
 import org.videolan.tools.LocaleUtils.getLocales
-import org.videolan.tools.Settings.isPinCodeSet
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
-import org.videolan.vlc.gui.PinCodeActivity
-import org.videolan.vlc.gui.PinCodeReason
 import org.videolan.vlc.gui.dialogs.ConfirmPreferenceChangeDialog
 import org.videolan.vlc.gui.dialogs.FeatureFlagWarningDialog
 import org.videolan.vlc.gui.dialogs.FeatureTouchOnlyWarningDialog
@@ -196,7 +189,6 @@ class SettingsViewModel @Inject constructor(
             else -> null
         }
         val categoryTitle = when (extraEndPoint) {
-            R.xml.preferences_remote_access, "remote_access_category" -> R.string.remote_access
             R.xml.preferences_video -> R.string.video_prefs_category
             R.xml.preferences_audio -> R.string.audio_prefs_category
             R.xml.preferences_subtitles -> R.string.subtitles_prefs_category
@@ -387,33 +379,7 @@ class SettingsViewModel @Inject constructor(
         _selectedCategory.value = category
     }
 
-    /**
-     * Called when the detail pane (second pane) receives focus.
-     * Triggers side effects like the remote access onboarding.
-     */
-    override fun onDetailFocused(context: Context) {
-        val category = _selectedCategory.value ?: return
-        
-        when (category.title) {
-            R.string.remote_access -> {
-                if (!settings.getBoolean(REMOTE_ACCESS_ONBOARDING, false)) {
-                    settings.edit { putBoolean(REMOTE_ACCESS_ONBOARDING, true) }
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        setClassName(context, REMOTE_ACCESS_ONBOARDING)
-                        if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(intent)
-                }
-            }
-            R.string.parental_control -> {
-                if (!context.isPinCodeSet()) {
-                    val intent = PinCodeActivity.getIntent(context, PinCodeReason.FIRST_CREATION)
-                    if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(intent)
-                }
-            }
-        }
-    }
+    override fun onDetailFocused(context: Context) {}
 
     /**
      * Updates a boolean setting in [SharedPreferences].
@@ -493,23 +459,6 @@ class SettingsViewModel @Inject constructor(
                 if (!value) {
                     settings.edit { putBoolean(KEY_QUICK_PLAY_DEFAULT, false) }
                 }
-            }
-            KEY_PREFER_SMBV1 -> {
-                settings.edit { putBoolean(key, value) }
-                viewModelScope.launch { VLCInstance.restart() }
-            }
-            KEY_ENABLE_REMOTE_ACCESS -> {
-                settings.edit { putBoolean(key, value) }
-                Settings.remoteAccessEnabled.postValue(value)
-                if (value) context.startRemoteAccess() else context.stopRemoteAccess()
-            }
-            REMOTE_ACCESS_NETWORK_BROWSER_CONTENT -> {
-                settings.edit { putBoolean(key, value) }
-                context.restartRemoteAccess()
-            }
-            KEY_SAFE_MODE -> {
-                settings.edit { putBoolean(key, value) }
-                Settings.safeMode = value && getApplication<Application>().isPinCodeSet()
             }
             KEY_MEDIA_SEEN -> {
                 settings.edit { putBoolean(key, value) }
@@ -833,14 +782,10 @@ class SettingsViewModel @Inject constructor(
      * @return True if the item is enabled.
      */
     override fun isEnabled(item: SettingItem): Boolean {
-        // The restrictions can't be enabled without a PIN: the PIN creation can be cancelled
-        if ((item.key == KEY_RESTRICT_SETTINGS || item.key == KEY_SAFE_MODE) && !isPinSet()) return false
         val depKey = item.dependencyKey ?: return true
         val depValue = getBooleanValue(depKey)
         return if (item.disableIfDependencyIsSet) !depValue else depValue
     }
-
-    private fun isPinSet() = readPrefs { getString(KEY_SAFE_MODE_PIN, "")?.isNotBlank() == true }
 
     /**
      * Retrieves the current integer value for a specific slider item.
@@ -934,12 +879,6 @@ class SettingsViewModel @Inject constructor(
                 val value = getStringValue(item)
                 if (value.isNullOrEmpty()) localizedContext.getString(R.string.no_track_preference)
                 else localizedContext.getString(R.string.track_preference, value)
-            }
-            KEY_REMOTE_ACCESS_ML_CONTENT -> (item as? SettingItem.MultiOptions)?.let { options ->
-                val values = getStringSetValue(options)
-                val (enabled, disabled) = options.entryValues.indices.partition { options.entryValues[it] in values }
-                fun List<Int>.labels() = if (isEmpty()) "-" else TextUtils.separatedString(*map { options.entries[it] }.toTypedArray())
-                localizedContext.getString(R.string.remote_access_medialibrary_content_summary, enabled.labels(), disabled.labels())
             }
             KEY_ACTION_SLEEP_TIMER -> {
                 val interval = readPrefs { getLong(SLEEP_TIMER_DEFAULT_INTERVAL, -1L) }

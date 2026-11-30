@@ -106,7 +106,6 @@ import org.videolan.vlc.gui.helpers.DefaultPlaybackAction
 import org.videolan.vlc.gui.helpers.DefaultPlaybackActionMediaType
 import org.videolan.vlc.gui.helpers.UiTools.addToGroup
 import org.videolan.vlc.gui.helpers.UiTools.addToPlaylist
-import org.videolan.vlc.gui.helpers.UiTools.showPinIfNeeded
 import org.videolan.vlc.gui.view.EmptyLoadingState
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.media.PlaylistManager
@@ -237,9 +236,7 @@ private fun VideoListContent(modifier: Modifier, folder: Folder?, group: VideoGr
                 }
                 CTX_GROUP_SIMILAR -> {
                     if (item is MediaWrapper) coroutineScope.launch {
-                        if (!(activity as FragmentActivity).showPinIfNeeded()) {
-                            viewModel.groupSimilar(item)
-                        }
+                        viewModel.groupSimilar(item)
                     }
                 }
                 CTX_MARK_AS_PLAYED -> coroutineScope.launch { viewModel.markAsPlayed(item) }

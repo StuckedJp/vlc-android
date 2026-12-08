@@ -288,7 +288,7 @@ if [ "$FORCE_VLC_4" = 1 ]; then
     LIBVLCJNI_BRANCH="master"
     LIBVLCJNI_REPOSITORY=https://code.videolan.org/videolan/libvlcjni.git
 else
-    LIBVLCJNI_TESTED_HASH=a24a8d7c0741c1b8a5c9d189bcc2f98b2f122aa3
+    LIBVLCJNI_TESTED_HASH=513b18041db43449d509a3bc3ea0f071a1b43e94
     LIBVLCJNI_BRANCH="libvlcjni-3.x"
     LIBVLCJNI_REPOSITORY=git@github.com:StuckedJp/libvlcjni.git
 fi
